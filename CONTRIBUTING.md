@@ -1,5 +1,17 @@
 # Contributing
 
+## How the repo works
+
+- `modules/<your-name>-<topic>/` is your own space. Build and experiment freely there.
+- `app/` is the integrated final product. It changes only via reviewed PRs.
+- See `docs/integration.md` for how modules get promoted into `app/`.
+
+## Starting your module
+
+1. Copy `modules/_template/` to `modules/<your-name>-<topic>/`.
+2. Fill in its README.
+3. Work in that folder only.
+
 ## Workflow
 
 1. Never commit directly to `main`.
