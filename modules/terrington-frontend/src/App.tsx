@@ -24,7 +24,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div className="header-inner">
-          <a className="logo" href="/" aria-label="RoomRender home">
+          <a className="logo" href={import.meta.env.BASE_URL} aria-label="RoomRender home">
             <span className="logo-mark" aria-hidden="true" />
             RoomRender
           </a>
