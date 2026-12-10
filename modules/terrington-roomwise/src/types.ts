@@ -8,6 +8,8 @@ export interface Opening {
   wall: Wall
   offset: number
   width: number
+  // Detected in the user's photo; wall and position are guesses until the user checks them.
+  fromPhoto?: boolean
 }
 
 export interface Room {
@@ -38,6 +40,21 @@ export interface ExistingItem {
   w: number | null
   d: number | null
   disposition: Disposition
+  // Found in the user's photo.
+  fromPhoto?: boolean
+  // Size is a typical value for this kind of item, not a measurement.
+  assumedDims?: boolean
+}
+
+export interface PhotoSummary {
+  thumb: string
+  overlay: string
+  roomType: string
+  sizeBasis: string
+  found: string[]
+  noticed: string[]
+  colours: { colour: string; share: number }[]
+  analysedAt: string
 }
 
 export interface Brief {
@@ -60,6 +77,7 @@ export interface Product {
   checkedAt: string
   url: string
   sample: boolean
+  assumedDims?: boolean
 }
 
 // x, y = centre of the footprint in metres from the room's north-west corner
@@ -86,6 +104,7 @@ export interface Project {
   concepts: Concept[]
   activeConceptId: string | null
   excluded: string[]
+  photo?: PhotoSummary
 }
 
 export type FitStatus = 'fits' | 'likely-fits' | 'check' | 'conflict'

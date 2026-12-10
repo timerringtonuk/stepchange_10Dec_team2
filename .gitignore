@@ -24,3 +24,6 @@ build/
 .ipynb_checkpoints/
 *.log
 data/
+
+# Copied from onnxruntime-web at dev/build time
+modules/terrington-roomwise/public/ort/

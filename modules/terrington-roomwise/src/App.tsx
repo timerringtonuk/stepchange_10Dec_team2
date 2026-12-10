@@ -5,6 +5,7 @@ import type { Project } from './types'
 import { BriefStep } from './components/BriefStep'
 import { ConceptsStep } from './components/ConceptsStep'
 import { FurnitureStep } from './components/FurnitureStep'
+import { PhotoBase } from './components/PhotoBase'
 import { PlanStep } from './components/PlanStep'
 import { RoomStep } from './components/RoomStep'
 import { StudioStep } from './components/StudioStep'
@@ -16,7 +17,11 @@ export default function App() {
   const [step, setStep] = useState(0)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(project))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(project))
+    } catch {
+      // Storage can be full or blocked (private browsing). The project still works for this session.
+    }
   }, [project])
 
   const update = (fn: (p: Project) => Project) => setProject(fn)
@@ -70,6 +75,7 @@ export default function App() {
           ))}
         </ol>
 
+        {step > 0 && <PhotoBase project={project} />}
         {step === 0 && <RoomStep project={project} update={update} />}
         {step === 1 && <FurnitureStep project={project} update={update} />}
         {step === 2 && <BriefStep project={project} update={update} />}

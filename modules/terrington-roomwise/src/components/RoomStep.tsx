@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { COLOUR_HEX } from '../catalogue'
 import { nid } from '../concepts'
 import { wallLength } from '../logic'
 import type { Opening, Project, Room, Wall } from '../types'
@@ -6,16 +7,13 @@ import { FloorPlan } from './FloorPlan'
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_MB = 10
-const MIN_PHOTOS = 1
-const MAX_PHOTOS = 8
 const WALLS: Wall[] = ['north', 'east', 'south', 'west']
 
-const CHECKLIST = [
+const TIPS = [
   'Stand in one corner so you can see as much of the room as possible',
-  'Include the floor line, the ceiling line and at least two walls',
+  'Include the floor, the ceiling line and at least two walls',
   'Switch lights on and avoid shooting into the window',
-  'Hold your phone steady, landscape works best',
-  'Optional: add more photos from other corners to improve the estimate',
+  'Landscape works best',
 ]
 
 interface Props {
@@ -25,46 +23,62 @@ interface Props {
 
 export function RoomStep({ project, update }: Props) {
   const { room } = project
-  const [photos, setPhotos] = useState<{ name: string; url: string }[]>([])
+  const photo = project.photo
+  const [busy, setBusy] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const [estimating, setEstimating] = useState(false)
-
-  useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), [photos])
+  const [showOriginal, setShowOriginal] = useState(false)
 
   function setRoom(fn: (r: Room) => Room) {
     update((p) => ({ ...p, room: fn(p.room), concepts: [], activeConceptId: null }))
   }
 
-  function addPhotos(files: FileList | null) {
-    if (!files) return
-    const next = [...photos]
-    const problems: string[] = []
-    for (const f of Array.from(files)) {
-      if (!ACCEPTED.includes(f.type)) problems.push(`${f.name}: unsupported file type (use JPG, PNG or WebP).`)
-      else if (f.size > MAX_MB * 1024 * 1024) problems.push(`${f.name}: over ${MAX_MB} MB.`)
-      else if (next.length >= MAX_PHOTOS) problems.push(`Only the first ${MAX_PHOTOS} photos are used.`)
-      else next.push({ name: f.name, url: URL.createObjectURL(f) })
+  async function onPhoto(file: File | undefined) {
+    if (!file) return
+    setPhotoError(null)
+    if (!ACCEPTED.includes(file.type)) {
+      setPhotoError('Please choose a JPG, PNG or WebP photo.')
+      return
     }
-    setPhotos(next)
-    setPhotoError(problems.length ? problems.join(' ') : null)
-  }
-
-  function estimate() {
-    const count = photos.length
-    setEstimating(true)
-    // SIMULATED: a real build would send the photos to a geometry-estimation service (PRD section 11).
-    // The returned numbers are fixed; only the stated number of photos and the warning change.
-    setTimeout(() => {
-      setRoom((r) => ({
-        ...r,
-        width: 4.1,
-        length: 3.5,
-        height: 2.4,
-        confidence: 'estimated',
-        estimatedFrom: count,
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setPhotoError(`That photo is over ${MAX_MB} MB.`)
+      return
+    }
+    setBusy('Starting…')
+    try {
+      const { analysePhotoFile } = await import('../analysis/segmenter')
+      const { analysis, photoUrl, overlayUrl } = await analysePhotoFile(file, setBusy)
+      update((p) => ({
+        ...p,
+        room: {
+          width: analysis.size.width,
+          length: analysis.size.length,
+          height: analysis.size.height,
+          openings: analysis.openings,
+          confidence: 'estimated',
+          estimatedFrom: 1,
+        },
+        existing: analysis.existing,
+        brief: analysis.colours.length > 0 ? { ...p.brief, colours: analysis.colours.map((c) => c.colour) } : p.brief,
+        concepts: [],
+        activeConceptId: null,
+        excluded: [],
+        photo: {
+          thumb: photoUrl,
+          overlay: overlayUrl,
+          roomType: analysis.roomType,
+          sizeBasis: analysis.size.basis,
+          found: analysis.existing.map((e) => e.name),
+          noticed: analysis.noticed,
+          colours: analysis.colours,
+          analysedAt: new Date().toISOString(),
+        },
       }))
-      setEstimating(false)
-    }, 1500)
+    } catch (e) {
+      console.error(e)
+      setPhotoError('We could not analyse that photo in this browser. You can still type your measurements below.')
+    } finally {
+      setBusy(null)
+    }
   }
 
   const problems = useMemo(() => {
@@ -80,65 +94,94 @@ export function RoomStep({ project, update }: Props) {
   const setDim = (key: 'width' | 'length' | 'height', v: string) =>
     setRoom((r) => ({ ...r, [key]: Math.max(0, num(v)), confidence: 'manual' }))
   const setOpening = (id: string, patch: Partial<Opening>) =>
-    setRoom((r) => ({ ...r, openings: r.openings.map((o) => (o.id === id ? { ...o, ...patch } : o)), confidence: r.confidence === 'estimated' ? 'manual' : r.confidence }))
+    setRoom((r) => ({
+      ...r,
+      openings: r.openings.map((o) => (o.id === id ? { ...o, ...patch, fromPhoto: false } : o)),
+      confidence: r.confidence === 'estimated' ? 'manual' : r.confidence,
+    }))
 
   const dimsValid = room.width >= 1 && room.width <= 20 && room.length >= 1 && room.length <= 20 && room.height >= 1.8 && room.height <= 5
 
   return (
     <section className="card">
       <h1>Your room</h1>
-      <p className="lead">Take photos for an estimate, or just type your measurements. Your own measurements always win.</p>
+      <p className="lead">Add a photo and we'll work out what's in the room, where the windows and doors are, a rough size and your colours. Everything is editable.</p>
+
+      {!photo && !busy && <p className="note">You're looking at a sample room. Add a photo to base everything on your own room.</p>}
 
       <div className="two-col">
         <div>
-          <h2>1. Photos (optional)</h2>
+          <h2>1. Your photo</h2>
           <ul className="checklist">
-            {CHECKLIST.map((c) => (
-              <li key={c}>{c}</li>
+            {TIPS.map((t) => (
+              <li key={t}>{t}</li>
             ))}
           </ul>
-          <label className="btn btn-secondary file-btn">
-            Add photos ({photos.length}/{MAX_PHOTOS})
-            <input type="file" accept={ACCEPTED.join(',')} multiple hidden onChange={(e) => addPhotos(e.target.files)} />
+          <label className="btn btn-primary file-btn">
+            {photo ? 'Analyse a different photo' : 'Add a photo'}
+            <input type="file" accept={ACCEPTED.join(',')} hidden disabled={Boolean(busy)} onChange={(e) => onPhoto(e.target.files?.[0])} />
           </label>
+          <p className="muted">Analysis runs in your browser. Your photo isn't uploaded anywhere.</p>
+          {busy && (
+            <div className="progress" role="status" aria-live="polite">
+              <div className="spinner" aria-hidden="true" />
+              <span>{busy}</span>
+            </div>
+          )}
           {photoError && (
             <p className="error" role="alert">
               {photoError}
             </p>
           )}
-          {photos.length > 0 && (
-            <div className="thumbs">
-              {photos.map((p) => (
-                <img key={p.url} src={p.url} alt={p.name} />
-              ))}
+
+          {photo && !busy && (
+            <div className="found">
+              <img src={showOriginal ? photo.thumb : photo.overlay} alt={showOriginal ? 'Your photo' : 'Your photo with detected furniture highlighted'} />
+              <button className="link" onClick={() => setShowOriginal((s) => !s)}>
+                {showOriginal ? 'Show what we found' : 'Show original photo'}
+              </button>
+              <h3>What we found</h3>
+              <ul className="found-list">
+                <li>
+                  <strong>Room:</strong> {photo.roomType}
+                  {photo.roomType !== 'Living room' && <span className="muted"> (Roomwise's prototype is designed for living rooms, so results may be off)</span>}
+                </li>
+                <li>
+                  <strong>Furniture:</strong> {photo.found.length > 0 ? photo.found.join(', ') : 'nothing clear enough to list'}
+                </li>
+                <li>
+                  <strong>Windows and doors:</strong> {room.openings.filter((o) => o.fromPhoto).length > 0 ? `${room.openings.filter((o) => o.fromPhoto).length} found` : 'none found (add them below if you have any)'}
+                </li>
+                {photo.noticed.length > 0 && (
+                  <li>
+                    <strong>Also noticed:</strong> {photo.noticed.join(', ')}
+                  </li>
+                )}
+                <li>
+                  <strong>Colours:</strong>{' '}
+                  {photo.colours.map((c) => (
+                    <span key={c.colour} className="colour-inline">
+                      <span className="swatch" style={{ background: COLOUR_HEX[c.colour] }} aria-hidden="true" />
+                      {c.colour} {Math.round(c.share * 100)}%
+                    </span>
+                  ))}
+                </li>
+              </ul>
+              <p className="muted">These are best guesses and will miss or mislabel some things. The next steps start from them, and you can correct anything.</p>
             </div>
           )}
-          <div className="actions-inline">
-            <button className="btn btn-primary" onClick={estimate} disabled={photos.length < MIN_PHOTOS || estimating}>
-              {estimating ? 'Estimating…' : 'Estimate room from photos'}
-            </button>
-            {photos.length < MIN_PHOTOS && <span className="muted">Add a photo, or skip and type your measurements.</span>}
-            {photos.length === 1 && <span className="muted">One photo works, but more photos give a better estimate.</span>}
-          </div>
-          <p className="muted">Photo estimates are simulated in this prototype.</p>
         </div>
 
         <div>
           <h2>2. Measurements</h2>
           <div className="badges">
-            {room.confidence === 'estimated' && (
-              <span className="badge badge-terracotta">
-                Estimated from {room.estimatedFrom === 1 ? '1 photo' : `${room.estimatedFrom ?? 'your'} photos`}, please verify
-              </span>
-            )}
+            {room.confidence === 'estimated' && <span className="badge badge-terracotta">Estimated from your photo, please verify</span>}
             {room.confidence === 'manual' && <span className="badge badge-blue">Entered by you</span>}
             {room.confidence === 'verified' && <span className="badge badge-sage">Verified by you</span>}
           </div>
           {room.confidence === 'estimated' && (
             <div className="note">
-              {room.estimatedFrom === 1
-                ? "These numbers come from a single photo, so they are a rough guess, especially for walls the photo didn't show. Please measure at least the longest wall with a tape, or add more photos. "
-                : 'These numbers are a guess from photos. Measure the longest wall with a tape if you can. '}
+              {photo?.sizeBasis} This is a rough guess from a single photo. Please measure at least the longest wall with a tape.{' '}
               <button className="link" onClick={() => setRoom((r) => ({ ...r, confidence: 'verified' }))}>
                 I've checked these measurements
               </button>
@@ -159,6 +202,7 @@ export function RoomStep({ project, update }: Props) {
           )}
 
           <h3>Doors and windows</h3>
+          {room.openings.some((o) => o.fromPhoto) && <p className="note">Found in your photo. The wall and position are guesses, so please check them against the plan.</p>}
           <div className="openings">
             {room.openings.map((o) => (
               <div className="opening-row" key={o.id}>

@@ -10,8 +10,14 @@ interface Props {
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[]
 
 export function FurnitureStep({ project, update }: Props) {
+  // Typing a size means the user has measured it, so it stops being a "typical" value.
   const setItem = (id: string, patch: Partial<ExistingItem>) =>
-    update((p) => ({ ...p, existing: p.existing.map((e) => (e.id === id ? { ...e, ...patch } : e)), concepts: [], activeConceptId: null }))
+    update((p) => ({
+      ...p,
+      existing: p.existing.map((e) => (e.id === id ? { ...e, ...patch, ...('w' in patch || 'd' in patch ? { assumedDims: false } : {}) } : e)),
+      concepts: [],
+      activeConceptId: null,
+    }))
   const dim = (v: string) => (v === '' ? null : Math.max(0, Number(v)))
 
   return (
@@ -46,7 +52,13 @@ export function FurnitureStep({ project, update }: Props) {
               <button className="icon-btn" aria-label={`Remove ${item.name} from the list`} onClick={() => update((p) => ({ ...p, existing: p.existing.filter((e) => e.id !== item.id), concepts: [], activeConceptId: null }))}>
                 ×
               </button>
-              {unknown && <p className="row-note">Dimensions unknown. We can place it but can't check that things fit around it. Measure it if you can.</p>}
+              {(item.fromPhoto || item.assumedDims || unknown) && (
+                <p className="row-note">
+                  {item.fromPhoto && 'Found in your photo. '}
+                  {item.assumedDims && 'The size shown is typical for this kind of item, not a measurement. Measure it and type it in for an accurate fit check.'}
+                  {unknown && "Dimensions unknown. We can place it but can't check that things fit around it. Measure it if you can."}
+                </p>
+              )}
             </div>
           )
         })}

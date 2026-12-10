@@ -2,6 +2,12 @@
 
 Log of key decisions. Newest first.
 
+## 2026-12-10: Photo analysis runs in the browser with a bundled model
+- **Decision:** The uploaded photo is analysed locally by SegFormer-b0 (ADE20K) via Transformers.js, served from the app. Its output pre-fills the room size, windows and doors, existing furniture and colours for every later step.
+- **Why:** No API key is available, and running locally also answers the open privacy question for the prototype: photos never leave the device.
+- **Trade-offs:** Accuracy is modest. Room size from one photo is a heuristic scaled from a reference object, and item sizes are typical values; both are flagged as estimates and cannot produce a definite "fits". The model licence (NVIDIA SegFormer) likely restricts commercial use, so it must be replaced before any commercial release.
+- **Revisit if:** we get an approved vision API (better accuracy), or need real geometry (depth or multi-photo reconstruction).
+
 ## 2026-12-10: One photo is enough to start capture
 - **Decision:** Room capture needs a minimum of one photo (up to eight allowed). This changes FR-002, which previously asked for 4-8 overlapping photos.
 - **Why:** Lower effort to get started, which supports the "reduce time to first concept" objective.

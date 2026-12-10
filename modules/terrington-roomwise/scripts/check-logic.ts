@@ -3,6 +3,8 @@ import { buildConcepts, makeLookup } from '../src/concepts'
 import { CATALOGUE } from '../src/catalogue'
 import { checkLayout, footprint, overlaps, rectOf, spend } from '../src/logic'
 import { inferPalette } from '../src/palette'
+import { analysePhoto } from '../src/analysis/analyse'
+import type { Segment } from '../src/analysis/segments'
 import { DOOR_HEIGHT, WALL_THICKNESS, WINDOW_SILL, WINDOW_TOP, faceArea, openingPanels, wallBoxes } from '../src/geometry3d'
 import { buildRoomGroup, disposeGroup } from '../src/scene3d'
 import type { Brief, ExistingItem, Placement, Room } from '../src/types'
@@ -86,6 +88,37 @@ const pal = inferPalette(mostlyGreen)
 check('palette finds the dominant colour first', pal[0]?.colour === 'green', JSON.stringify(pal))
 check('palette ignores tiny slivers', !pal.some((c) => c.colour === 'black'))
 check('palette ignores transparent pixels', inferPalette([10, 200, 10, 0, 10, 200, 10, 0]).length === 0)
+
+// Photo analysis rules (synthetic segments with known answers)
+function rectSeg(label: string, w: number, h: number, x0: number, y0: number, x1: number, y1: number): Segment {
+  const mask = new Uint8Array(w * h)
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) mask[y * w + x] = 255
+  return { label, mask, width: w, height: h }
+}
+const W = 100
+const H = 60
+const greenPixels = new Uint8ClampedArray(W * H * 4)
+for (let i = 0; i < greenPixels.length; i += 4) greenPixels.set([85, 107, 91, 255], i)
+
+const sofaOnly = analysePhoto([rectSeg('sofa', W, H, 20, 30, 80, 50)], W, H, greenPixels)
+check('scales room width from a 2 m sofa spanning 60% of the photo', Math.abs(sofaOnly.size.width - 3.33) < 0.02, `${sofaOnly.size.width} m`)
+check('finds the sofa and marks it as typical-size, from the photo', sofaOnly.existing.length === 1 && sofaOnly.existing[0].category === 'sofa' && sofaOnly.existing[0].assumedDims === true && sofaOnly.existing[0].fromPhoto === true)
+check('photo colours come from the pixels', sofaOnly.colours[0]?.colour === 'green')
+
+const withDoor = analysePhoto([rectSeg('sofa', W, H, 20, 30, 80, 50), rectSeg('door', W, H, 0, 5, 10, 55)], W, H, greenPixels)
+check('a door is preferred as the scale reference (2 m tall)', Math.abs(withDoor.size.width - 4.0) < 0.02, `${withDoor.size.width} m`)
+check('a door on the left of the photo goes on the west wall, flagged as from the photo', withDoor.openings.length === 1 && withDoor.openings[0].wall === 'west' && withDoor.openings[0].fromPhoto === true)
+
+const nothing = analysePhoto([], W, H, greenPixels)
+check('with nothing recognisable it falls back to a typical room, and says so', nothing.size.width === 4.2 && nothing.existing.length === 0 && nothing.size.basis.includes('typical'))
+check('tiny specks are ignored', analysePhoto([rectSeg('sofa', W, H, 0, 0, 3, 3)], W, H, greenPixels).existing.length === 0)
+
+// Typical sizes must never produce a definite "fits"
+const assumed: ExistingItem = { id: 'e9', name: 'Sofa', category: 'sofa', w: 2.0, d: 0.9, disposition: 'keep', assumedDims: true, fromPhoto: true }
+const assumedLookup = makeLookup([assumed])
+const assumedRes = checkLayout(room, [{ id: 'a1', productId: 'kept:e9', x: 2.1, y: 0.5, rot: 0 }], assumedLookup)
+check('a typical (not measured) size is at most "likely fits"', assumedRes.status.a1 === 'likely-fits')
+check('and it asks the user to measure', assumedRes.issues.some((i) => i.message.includes('typical size')))
 
 // 3D geometry
 const room3d = { ...room, openings: [

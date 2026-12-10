@@ -29,6 +29,7 @@ export function keptProduct(item: ExistingItem): Product {
     checkedAt: '',
     url: '',
     sample: false,
+    assumedDims: item.assumedDims,
   }
 }
 
@@ -140,8 +141,15 @@ export function checkLayout(
       })
     } else if (hardConflict.has(it.pl.id)) {
       status[it.pl.id] = 'conflict'
-    } else if (softWarning.has(it.pl.id) || room.confidence === 'estimated') {
+    } else if (softWarning.has(it.pl.id) || room.confidence === 'estimated' || it.prod.assumedDims) {
       status[it.pl.id] = 'likely-fits'
+      if (it.prod.assumedDims) {
+        issues.push({
+          placementId: it.pl.id,
+          level: 'info',
+          message: `${it.prod.title} uses a typical size, not a measurement. Measure it on the Furniture step so it can be checked properly.`,
+        })
+      }
     } else {
       status[it.pl.id] = 'fits'
     }
