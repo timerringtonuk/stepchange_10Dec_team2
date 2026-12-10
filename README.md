@@ -10,23 +10,23 @@ Everyone builds their own piece in `modules/`, and we merge the best parts into 
 
 - [x] PRD (`docs/prd.md`)
 - [ ] Frontend designs for Roomwise (earlier RoomRender design is in `docs/design/`)
-- [ ] Roomwise prototype build
+- [x] Roomwise prototype on sample data (`modules/terrington-roomwise`)
 - [ ] Everyone adds their own module
 - [ ] Integrate into `app/`
 - [ ] Demo script
 
-## Try the current prototype (earlier RoomRender idea)
+## Try the Roomwise prototype
 
 Requires Node 22+.
 
 ```bash
 git clone https://github.com/timerringtonuk/stepchange_10Dec_team2.git
-cd stepchange_10Dec_team2/modules/terrington-frontend
+cd stepchange_10Dec_team2/modules/terrington-roomwise
 npm install
 npm run dev
 ```
 
-Open the URL it prints and click **Try the sample room**. The AI steps are simulated in this version.
+Open the URL it prints and click through the six steps. Photo estimation, concept generation and the product catalogue are simulated; fit checks and budget maths are real. See the module README. The earlier RoomRender prototype is still in `modules/terrington-frontend`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work together.
 
