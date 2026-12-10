@@ -2,6 +2,12 @@
 
 Log of key decisions. Newest first.
 
+## 2026-12-10: One photo is enough to start capture
+- **Decision:** Room capture needs a minimum of one photo (up to eight allowed). This changes FR-002, which previously asked for 4-8 overlapping photos.
+- **Why:** Lower effort to get started, which supports the "reduce time to first concept" objective.
+- **Trade-off:** One photo cannot show the whole room, so a real geometry estimate from it will be less accurate. The product therefore shows a stronger "rough guess" warning for one-photo estimates, asks the user to measure the longest wall, and never labels an estimate as verified or lets items show a definite "fits" until the user confirms the measurements.
+- **Revisit if:** pilot testing shows one-photo estimates are too far off to be useful (see the open question on acceptable measurement accuracy in the PRD).
+
 ## 2026-12-10: Product direction is Roomwise
 - **Decision:** The product is Roomwise (see `docs/prd.md`): phone-first room capture with editable measurements, design concepts, and dimension-checked products within a budget. It replaces the earlier RoomRender idea.
 - **Why:** This is the team's PRD. It is built around trust (editable measurements, catalogue-verified products, deterministic fit checks) rather than photorealistic rendering, which the PRD puts out of scope for the MVP.

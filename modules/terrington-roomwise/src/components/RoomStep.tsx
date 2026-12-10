@@ -6,16 +6,16 @@ import { FloorPlan } from './FloorPlan'
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_MB = 10
-const MIN_PHOTOS = 4
+const MIN_PHOTOS = 1
 const MAX_PHOTOS = 8
 const WALLS: Wall[] = ['north', 'east', 'south', 'west']
 
 const CHECKLIST = [
-  'One photo of each wall, standing in the opposite corner',
-  'Include floor and ceiling lines in every shot',
-  'Overlap each photo with the next by about a third',
+  'Stand in one corner so you can see as much of the room as possible',
+  'Include the floor line, the ceiling line and at least two walls',
   'Switch lights on and avoid shooting into the window',
   'Hold your phone steady, landscape works best',
+  'Optional: add more photos from other corners to improve the estimate',
 ]
 
 interface Props {
@@ -50,8 +50,10 @@ export function RoomStep({ project, update }: Props) {
   }
 
   function estimate() {
+    const count = photos.length
     setEstimating(true)
     // SIMULATED: a real build would send the photos to a geometry-estimation service (PRD section 11).
+    // The returned numbers are fixed; only the stated number of photos and the warning change.
     setTimeout(() => {
       setRoom((r) => ({
         ...r,
@@ -59,6 +61,7 @@ export function RoomStep({ project, update }: Props) {
         length: 3.5,
         height: 2.4,
         confidence: 'estimated',
+        estimatedFrom: count,
       }))
       setEstimating(false)
     }, 1500)
@@ -114,7 +117,8 @@ export function RoomStep({ project, update }: Props) {
             <button className="btn btn-primary" onClick={estimate} disabled={photos.length < MIN_PHOTOS || estimating}>
               {estimating ? 'Estimating…' : 'Estimate room from photos'}
             </button>
-            {photos.length < MIN_PHOTOS && <span className="muted">Add at least {MIN_PHOTOS} photos, or skip to type measurements.</span>}
+            {photos.length < MIN_PHOTOS && <span className="muted">Add a photo, or skip and type your measurements.</span>}
+            {photos.length === 1 && <span className="muted">One photo works, but more photos give a better estimate.</span>}
           </div>
           <p className="muted">Photo estimates are simulated in this prototype.</p>
         </div>
@@ -122,13 +126,19 @@ export function RoomStep({ project, update }: Props) {
         <div>
           <h2>2. Measurements</h2>
           <div className="badges">
-            {room.confidence === 'estimated' && <span className="badge badge-terracotta">Estimated from photos, please verify</span>}
+            {room.confidence === 'estimated' && (
+              <span className="badge badge-terracotta">
+                Estimated from {room.estimatedFrom === 1 ? '1 photo' : `${room.estimatedFrom ?? 'your'} photos`}, please verify
+              </span>
+            )}
             {room.confidence === 'manual' && <span className="badge badge-blue">Entered by you</span>}
             {room.confidence === 'verified' && <span className="badge badge-sage">Verified by you</span>}
           </div>
           {room.confidence === 'estimated' && (
             <div className="note">
-              These numbers are a guess from photos. Measure the longest wall with a tape if you can.{' '}
+              {room.estimatedFrom === 1
+                ? "These numbers come from a single photo, so they are a rough guess, especially for walls the photo didn't show. Please measure at least the longest wall with a tape, or add more photos. "
+                : 'These numbers are a guess from photos. Measure the longest wall with a tape if you can. '}
               <button className="link" onClick={() => setRoom((r) => ({ ...r, confidence: 'verified' }))}>
                 I've checked these measurements
               </button>

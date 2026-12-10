@@ -76,7 +76,7 @@ Broad ambition: anyone, across budgets and room sizes. Initial design focus: UK-
 | ID | Priority | Requirement | Testable outcome |
 |---|---|---|---|
 | FR-001 | Must | Create guest or account-based room project; allow save on sign-in | Project persists after refresh for signed-in user; guest informed of limits. |
-| FR-002 | Must | Guide user to take 4-8 overlapping room photographs | Show capture checklist and reject unsupported or unreadable files. |
+| FR-002 | Must | Guide user to take a single room photograph; allow up to 7 more (8 total) to improve the estimate | Show capture checklist and reject unsupported or unreadable files. A one-photo estimate carries a stronger accuracy warning and is never shown as verified. |
 | FR-003 | Must | Estimate room geometry and display confidence/limitations | Never present estimated dimensions as verified; prompt user to check key lengths. |
 | FR-004 | Must | Edit dimensions, wall segments, doors and windows | Changes immediately update room model and fit checks. |
 | FR-005 | Must | Tag existing items as keep, replace or remove | Kept items remain in design constraints; unknown dimensions are flagged. |

@@ -16,6 +16,8 @@ export interface Room {
   height: number
   openings: Opening[]
   confidence: Confidence
+  // How many photos the estimate came from (only set when confidence is 'estimated').
+  estimatedFrom?: number
 }
 
 export type Category =
