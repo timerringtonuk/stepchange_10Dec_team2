@@ -2,6 +2,7 @@
 import { buildConcepts, makeLookup } from '../src/concepts'
 import { CATALOGUE } from '../src/catalogue'
 import { checkLayout, footprint, overlaps, rectOf, spend } from '../src/logic'
+import { inferPalette } from '../src/palette'
 import type { Brief, ExistingItem, Placement, Room } from '../src/types'
 
 let failed = 0
@@ -73,6 +74,16 @@ check('concepts differ', new Set(concepts.map((c) => c.placements.map((p) => p.p
 const tight = buildConcepts(room, existing, { ...brief, budget: 150 })
 const tightTotal = spend(tight[0].placements, lookup).total
 check('over-budget concept is visible as over budget', tightTotal > 150, `£${tightTotal} vs £150`)
+
+// Palette inference (FR-013)
+function solid(rgb: [number, number, number], pixels: number): number[] {
+  return Array.from({ length: pixels }).flatMap(() => [...rgb, 255])
+}
+const mostlyGreen = [...solid([85, 107, 91], 700), ...solid([239, 232, 222], 250), ...solid([40, 40, 40], 50)]
+const pal = inferPalette(mostlyGreen)
+check('palette finds the dominant colour first', pal[0]?.colour === 'green', JSON.stringify(pal))
+check('palette ignores tiny slivers', !pal.some((c) => c.colour === 'black'))
+check('palette ignores transparent pixels', inferPalette([10, 200, 10, 0, 10, 200, 10, 0]).length === 0)
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed')
 process.exit(failed ? 1 : 0)

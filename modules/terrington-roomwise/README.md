@@ -39,5 +39,6 @@ npm run build
 - [x] Working prototype on sample data
 - [x] Logic checks (`npm run test:logic`)
 - [ ] Tested in a browser by a person
-- [ ] 3D room view, inspiration-image upload, side-by-side concept compare
+- [x] Side-by-side concept compare (FR-014) and inspiration-image palette inference with accept/ignore (FR-013, runs in the browser)
+- [ ] 3D room view
 - [ ] Ready to integrate into `app/`

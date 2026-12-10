@@ -2,6 +2,7 @@ import { CATEGORY_LABEL } from '../catalogue'
 import { makeLookup } from '../concepts'
 import { checkLayout, spend } from '../logic'
 import type { Project } from '../types'
+import { CompareConcepts } from './CompareConcepts'
 
 interface Props {
   project: Project
@@ -73,6 +74,7 @@ export function ConceptsStep({ project, regenerate, open }: Props) {
           )
         })}
       </div>
+      {project.concepts.length >= 2 && <CompareConcepts project={project} />}
       <div className="actions">
         <button className="btn btn-ghost" onClick={regenerate}>
           Regenerate concepts
