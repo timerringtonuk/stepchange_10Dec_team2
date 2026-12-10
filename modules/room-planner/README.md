@@ -1,49 +1,19 @@
-# Module: room-planner
+# Module: room-planner (Roomwise mobile prototype)
 
-A Node + vanilla-JS proof of concept for the "from your room to a shopping list" journey: who it's for, budget (£ slider), style, room type, then photo + dimensions + doors/windows, producing a style-themed 3D room, an editable floor plan, a short design concept and a priced shopping list with buy links. Claude (via the Anthropic API) reads the photo and designs the room; layout, fit and budget are deterministic code.
+A connected, mobile-first prototype of **Roomwise**: welcome → who it's for → budget → style → room → photo and measurements → "your dream space is taking shape" → personalised room design → shop → product details, plus Saved, Home, Explore, Design and Profile tabs. It follows the Roomwise PRD and shows two example customers: **Sophie** (budget-conscious renter, ~£1,000) and **James** (luxury homeowner, ~£75,000).
 
-## How to run (from a clean clone)
-Needs Node 20.6+ (uses `node --env-file`).
-```bash
-cd modules/room-planner
-cp .env.example .env        # optional: add ANTHROPIC_API_KEY (without it the app runs in demo mode)
-npm install
-npm run scrape              # one-off, ~5 min: builds data/catalog.json from IKEA UK (git-ignored, not in the repo)
-npm start                   # http://localhost:3000
-```
-
-## Inputs / outputs (the contract)
-- `POST /api/analyze` `{image: dataURL}` -> `{roomType, style, palette[], summary, existingFurniture[], gaps[], estimatedDimensions}`
-- `POST /api/recommend` `{room:{widthCm,lengthCm}, roomType, who[], styles[], budget:{max,tier}, openings[], analysis?, extraCategories?}` -> `{picks[{...product, reason, qty, group}], concept, budget:{max,total,within}, dropped[], missing[]}`
-- Product shape (from `data/catalog.json`): `{id, name, retailer, url, imageUrl, price, currency:"GBP", category, widthCm, depthCm, heightCm, description}`
-- `public/layout.js` `buildLayout(room, picks, roomType, {openings, ceilingCm})` -> `{items, unplaced, counts}`: pure, framework-free, no DOM (portable to TypeScript).
-- `public/render3d.js`: three.js scene from `items` + room + style theme.
-
-## Dependencies
-Node 20.6+; npm packages `express`, `@anthropic-ai/sdk`, `three`. Env var **names**: `ANTHROPIC_API_KEY` (optional), `ROOM_PLANNER_MODEL` (optional). No values are committed.
-
-## Open questions for the team
-- **Catalogue source:** the PRD says no unrestricted scraping. This module scrapes IKEA UK for a private demo; the scraped catalog is deliberately not committed. A licensed feed would replace `scraper/`.
-- **Photos:** with an API key set, an uploaded photo is sent to the Anthropic API. Without a key nothing leaves the device (but there is no photo analysis).
-
-## Status
-- [x] Working prototype
-- [x] Contract documented
-- [ ] Ready to integrate into `app/` (different stack from the agreed React + TypeScript + Vite; `layout.js` and `render3d.js` are the portable parts)
-
----
-
-## More detail
-
-A six-step wizard: **who it's for** (multi-select: student, family, working from home, pets…) → **budget** (slider, £300 to no limit) → **style** (12 styles, multi-select or "not sure") → **room type** → **photo + dimensions + doors & windows** on one page → **your room**.
-You get a designed room: a 3D render themed to your style, an editable floor plan, a short "design idea" from Claude, and a shopping list in pounds with a buy link and IKEA article number for every piece.
+- **Sophie** gets real products from IKEA UK (scraped catalogue, real prices and links).
+- **James** gets an **illustrative designer collection** (fictional brands, products and prices; `public/designer-catalog.js`). No real retailer is involved.
+- Claude (Anthropic API) designs the room and writes the concept; layout, fit and budget rules are deterministic code. Without an API key the app still works with rule-based picks.
+- **All imagery is illustrative**, rendered by our own 3D engine. The "Full room" view is an illustrative 3D render of the *design*, not a measured model of the user's room, and automatic room scanning is shown as "coming soon".
+- The earlier desktop wizard is still available at `/classic`.
 
 ## Run
 ```bash
 cp .env.example .env      # then put your ANTHROPIC_API_KEY in .env
 npm install
 npm run scrape            # one-off: builds data/catalog.json from IKEA UK (GBP, cm; pages cached in data/raw)
-npm start                 # http://localhost:3000
+npm start                 # http://localhost:3000  (best viewed in a phone-sized window)
 ```
 Without an API key the app still runs in demo mode: no photo analysis and no style matching (suggestions are a simple fallback).
 
@@ -70,3 +40,14 @@ Shortcut for demos/testing (skips the wizard; sizes in cm):
 
 ## Look and feel
 Brand palette (CSS variables in `public/styles.css`): Sage Green `#556B5B` (buttons, navigation), Soft Ivory `#F8F6F1` (background), Warm Taupe `#C9B8A7` (cards, borders), Terracotta `#C56E4E` (highlights, buy buttons), Charcoal `#2F2F2F` (text), Dusty Blue `#8CA3B0` (secondary accent).
+
+
+## Mobile app structure (`public/rw/`)
+- `app.js` router and all screens · `data.js` content (styles, rooms, personas, budget scale, inspiration) · `engine.js` talks to the server and lays the room out · `state.js` persisted state (localStorage; the photo is never stored) · `ui.js` icons, toast, bottom sheet · `rw.css` design system (palette: Sage `#556B5B`, Ivory `#F8F6F1`, Taupe `#C9B8A7`, Terracotta `#C56E4E`, Charcoal `#2F2F2F`, Dusty Blue `#8CA3B0`).
+- Budget slider is logarithmic (£250 to £150,000+); budgets of £8,000 and over use the designer collection.
+- Shop: filters (price, category, retailer, colour, material), swap any piece for an alternative (totals and the 3D room update), save items. Product thumbnails for the designer collection are rendered by the 3D engine.
+- Imagery: `npm run images` re-renders everything in `public/img/` (needs the app running, macOS and Chrome).
+- Demo shortcuts: `?noai=1` skips Claude (instant, rule-based picks). In the console, `RW.startSample('sophie')` or `RW.startSample('james')` runs a sample design.
+
+## Not built yet
+Kitchen and bathroom (shown as "coming soon"), L-shaped rooms (planned as a rectangle), real retailer links for the designer collection, delivery information, accounts. The single-file offline demo (`npm run build:demo`) still packages the classic planner, not this app.

@@ -4,6 +4,8 @@ import { themeFor } from './styledata.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// style card images: bundled as data URIs in the offline demo, files on the server otherwise
+const styleImg = id => (window.__DEMO_IMG && window.__DEMO_IMG[id]) || `/styles/${id}.jpg`;
 const gbp = n => '£' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
 // ---------- static data ----------
@@ -86,7 +88,8 @@ document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(+b.
 fetch('/api/status').then(r => r.json()).then(s => {
   state.status = s;
   const msgs = [];
-  if (!s.hasKey) msgs.push('No ANTHROPIC_API_KEY set: photo analysis is off and suggestions use a simple fallback (no style matching). Add the key to .env and restart.');
+  if (window.__DEMO__) msgs.push('Offline demo: furniture is picked by simple rules from a small sample of IKEA UK products. The full app uses Claude to design the room and read your photo.');
+  else if (!s.hasKey) msgs.push('No ANTHROPIC_API_KEY set: photo analysis is off and suggestions use a simple fallback (no style matching). Add the key to .env and restart.');
   if (!s.catalogSize) msgs.push('Catalog is empty: run <code>npm run scrape</code>.');
   if (msgs.length) { $('banner').innerHTML = msgs.join('<br>'); $('banner').style.display = 'block'; }
 });
@@ -95,7 +98,7 @@ fetch('/api/status').then(r => r.json()).then(s => {
 function renderStyles() {
   $('styleGrid').innerHTML = STYLES.map(s => `
     <button class="opt ${state.styles.has(s.id) ? 'on' : ''}" data-id="${s.id}">
-      <img src="/styles/${s.id}.jpg" alt="Example ${esc(s.label)} room" loading="lazy">
+      <img src="${styleImg(s.id)}" alt="Example ${esc(s.label)} room" loading="lazy">
       <b>${s.label}</b><span class="d">${s.traits}</span><span class="c">${s.colors}</span></button>`).join('') +
     `<button class="opt ${state.notSure ? 'on' : ''}" data-id="__notsure"><div class="ph">🤷</div><b>I'm not sure</b><span class="d">We'll follow your photo, or pick a timeless look</span></button>`;
   $('styleGrid').querySelectorAll('.opt').forEach(b => b.onclick = () => {

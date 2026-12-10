@@ -32,6 +32,20 @@ const TRANSPOSED_ROT = { 0: 270, 90: 180, 180: 90, 270: 0 };
 const rotVec = ([x, y], rot) => { let v = [x, y]; for (let i = 0; i < rot / 90; i++) v = [-v[1], v[0]]; return v; };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// How a product is sized and mounted in the room (shared with the thumbnail renderer).
+export function itemBase(p, ceilingCm = 250) {
+  const c = p.category;
+  let w = p.widthCm, d = p.depthCm, h = heightOf(p), mount = 'floor';
+  if (LONG_SIDE_AS_WIDTH.has(c) && d > w) [w, d] = [d, w];
+  if (c === 'wall_art' || c === 'mirror') { d = clamp(p.depthCm || 3, 2, 6); h = p.heightCm || 60; mount = 'wall'; }
+  else if (c === 'curtains') { d = 6; h = Math.min(p.heightCm || 240, ceilingCm - 8); mount = 'wall'; }
+  else if (c === 'cushion') { d = 14; h = clamp(p.depthCm || p.widthCm, 25, 60); mount = 'on'; }
+  else if (c === 'table_lamp') { d = w = Math.max(18, Math.min(p.widthCm, 40)); h = p.heightCm || 40; mount = 'on'; }
+  else if (c === 'pendant_lamp') { d = w = clamp(Math.max(p.widthCm, p.depthCm), 20, 90); h = clamp(p.heightCm || 30, 15, 45); mount = 'ceiling'; }
+  else if (c === 'plant') { d = w = clamp(p.widthCm, 20, 50); h = p.heightCm || 100; }
+  return { product: p, w, d, h, rot: 0, x: 0, y: 0, mount, elev: 0 };
+}
+
 export function buildLayout(room, picks, roomType, opts = {}) {
   const { openings = [], ceilingCm = 250 } = opts;
   const W = room.widthCm, L = room.lengthCm;
@@ -77,18 +91,7 @@ export function buildLayout(room, picks, roomType, opts = {}) {
   const setCenter = (it, cx, cy) => { const { w, d } = dimsRot(it, it.rot); it.x = cx - w / 2; it.y = cy - d / 2; return it; };
 
   // ----- item factory -----
-  function base(p) {
-    const c = p.category;
-    let w = p.widthCm, d = p.depthCm, h = heightOf(p), mount = 'floor';
-    if (LONG_SIDE_AS_WIDTH.has(c) && d > w) [w, d] = [d, w];
-    if (c === 'wall_art' || c === 'mirror') { d = clamp(p.depthCm || 3, 2, 6); h = p.heightCm || 60; mount = 'wall'; }
-    else if (c === 'curtains') { d = 6; h = Math.min(p.heightCm || 240, ceilingCm - 8); mount = 'wall'; }
-    else if (c === 'cushion') { d = 14; h = clamp(p.depthCm || p.widthCm, 25, 60); mount = 'on'; }
-    else if (c === 'table_lamp') { d = w = Math.max(18, Math.min(p.widthCm, 40)); h = p.heightCm || 40; mount = 'on'; }
-    else if (c === 'pendant_lamp') { d = w = clamp(Math.max(p.widthCm, p.depthCm), 20, 90); h = clamp(p.heightCm || 30, 15, 45); mount = 'ceiling'; }
-    else if (c === 'plant') { d = w = clamp(p.widthCm, 20, 50); h = p.heightCm || 100; }
-    return { product: p, w, d, h, rot: 0, x: 0, y: 0, mount, elev: 0 };
-  }
+  const base = p => itemBase(p, ceilingCm);
 
   // ----- placing -----
   function tryPlace(p, candidates) {

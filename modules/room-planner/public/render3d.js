@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { dimsOf } from './layout.js';
+import { dimsOf, itemBase } from './layout.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { planks, brick, concrete, marble, lines, artTex } from './textures.js';
 
@@ -14,6 +14,9 @@ const COLOR_WORDS = [
   ['bamboo', '#cfb77a'], ['brown', '#6b4a35'], ['green', '#6c8a6d'], ['blue', '#5d7ea0'], ['red', '#a0443a'], ['yellow', '#d9b94b'],
   ['pink', '#d9a3a5'], ['orange', '#d98a4b'], ['turquoise', '#4aa6a0'], ['silver', '#c0c4c8'], ['chrome', '#c8ccd0'], ['beech', '#d8b98a'],
   ['wood', '#c19a6b'], ['mahogany', '#6d3b2c'], ['brass', '#b89a4a'], ['multicolor', '#b08a6a'],
+  ['ivory', '#efe8d8'], ['cream', '#ece3cf'], ['champagne', '#d9c7a3'], ['marble', '#e8e5df'], ['travertine', '#d9ccb4'], ['emerald', '#2f6b57'], ['ebony', '#2a2420'],
+  ['bronze', '#8a6a3b'], ['gold', '#c9a24a'], ['navy', '#2f3f5f'], ['charcoal', '#3b3e42'], ['sand', '#d8c8a8'], ['taupe', '#a89580'], ['terracotta', '#c56e4e'],
+  ['sage', '#8a9a7e'], ['blush', '#e0b8b0'], ['smoke', '#8a8a88'], ['stone', '#bfb8aa'], ['linen', '#e2d9c6'], ['fumed oak', '#6f5a43'], ['cognac', '#8b4a2b'], ['alabaster', '#efe9dc'], ['bleached oak', '#d8c7a4'],
 ].sort((a, b) => b[0].length - a[0].length);
 const DEFAULT_COLOR = { sofa: '#8a8d91', armchair: '#8a8d91', bed: '#c19a6b', rug: '#c9b79c' };
 
@@ -50,8 +53,8 @@ function buildTable(g, w, d, h, color) {
   box(g, w, t, d, 0, h - t / 2, 0, m);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 5, h - t, 5, sx * (w / 2 - inset), (h - t) / 2, sz * (d / 2 - inset), m);
 }
-function buildBed(g, w, d, h, color) {
-  const frame = mat(color), linen = mat('#ece8df'), duvet = mat('#cfd3d4');
+function buildBed(g, w, d, h, color, duvetColor) {
+  const frame = mat(color), linen = mat('#ece8df'), duvet = mat(duvetColor || '#cfd3d4');
   box(g, w, 28, d, 0, 14, 0, frame);
   box(g, w - 6, 22, d - 12, 0, 28 + 11, 4, linen);
   box(g, w - 4, 7, d * 0.62, 0, 28 + 22 + 3, d * 0.16, duvet);
@@ -195,7 +198,7 @@ export function buildItem(it, ctx = {}) {
   switch (p.category) {
     case 'sofa': buildSofa(g, w, d, h, color, 0.1); break;
     case 'armchair': buildSofa(g, w, d, h, color, 0.14); break;
-    case 'bed': buildBed(g, w, d, h, color); break;
+    case 'bed': buildBed(g, w, d, h, color, it.duvet); break;
     case 'coffee_table': case 'side_table': case 'dining_table': case 'desk': case 'console_table': buildTable(g, w, d, h, color); break;
     case 'tv_unit': buildTv(g, w, d, h, color); break;
     case 'bookcase': buildBookcase(g, w, d, h, color, it.uid + 3); break;
@@ -359,12 +362,63 @@ export function createViewer(container) {
     controls.update(); render();
   }
 
-  function resetView(room) {
-    const span = Math.max(room.widthCm, room.lengthCm);
-    camera.position.set(room.widthCm / 2 + span * 0.55, span * 0.85, room.lengthCm / 2 + span * 1.05);
-    controls.target.set(room.widthCm / 2, 40, room.lengthCm / 2); controls.update(); render();
+  function resetView(room, preset = 'iso') {
+    const W = room.widthCm, L = room.lengthCm, span = Math.max(W, L);
+    if (preset === 'hero') {            // lower, closer, editorial angle from the front-right corner
+      camera.fov = 52; camera.updateProjectionMatrix();
+      camera.position.set(W * 0.92 + span * 0.18, Math.max(150, span * 0.36), L * 0.98 + span * 0.42);
+      controls.target.set(W * 0.38, 80, L * 0.28);
+    } else {
+      camera.fov = 40; camera.updateProjectionMatrix();
+      camera.position.set(W / 2 + span * 0.55, span * 0.85, L / 2 + span * 1.05);
+      controls.target.set(W / 2, 40, L / 2);
+    }
+    controls.update(); render();
   }
+  function dispose() { try { renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); } catch {} }
   function snapshot() { render(); return renderer.domElement.toDataURL('image/png'); }
   resize();
-  return { setScene, resize, snapshot, resetView };
+  return { setScene, resize, snapshot, resetView, dispose };
 }
+
+// ---------- product thumbnails (illustrative product shots rendered by the engine) ----------
+let thumb = null;
+const thumbCache = new Map();
+const hashId = str => [...String(str)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+export function renderProductThumb(product, size = 360) {
+  if (thumbCache.has(product.id)) return thumbCache.get(product.id);
+  if (!thumb) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(size, size); renderer.setPixelRatio(1);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#F1ECE3');
+    scene.add(new THREE.HemisphereLight('#ffffff', '#d9cdb8', 2.1), new THREE.AmbientLight('#ffffff', 0.55));
+    const key = new THREE.DirectionalLight('#fff3dc', 1.6); key.position.set(120, 260, 200); scene.add(key);
+    const camera = new THREE.PerspectiveCamera(32, 1, 5, 6000);
+    thumb = { renderer, scene, camera, group: null };
+  }
+  const { renderer, scene, camera } = thumb;
+  if (thumb.group) scene.remove(thumb.group);
+  const base = itemBase(product);
+  const it = { ...base, uid: hashId(product.id), cordLen: 18 };
+  const g = new THREE.Group();
+  const model = buildItem(it, {});
+  g.add(model);
+  if (base.mount === 'wall' || base.mount === 'ceiling') model.position.y = 0;
+  scene.add(g); thumb.group = g;
+  // soft ground disc for floor pieces
+  if (base.mount === 'floor' || base.mount === 'on') {
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(Math.max(base.w, base.d) * 0.95, 48), new THREE.MeshBasicMaterial({ color: '#E6DED1' }));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = -0.2; g.add(disc);
+  }
+  const box = new THREE.Box3().setFromObject(model), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const r = Math.max(sz.x, sz.y * 1.1, sz.z) * (base.mount === 'wall' ? 1.15 : 1.35);
+  const dir = base.mount === 'wall' ? new THREE.Vector3(0.25, 0.1, 1) : product.category === 'rug' ? new THREE.Vector3(0.35, 1.2, 0.8) : new THREE.Vector3(0.75, 0.5, 1);
+  camera.position.copy(c).add(dir.normalize().multiplyScalar(r * 1.7 + 30));
+  camera.lookAt(c); camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/jpeg', 0.86);
+  thumbCache.set(product.id, url);
+  return url;
+}
+
