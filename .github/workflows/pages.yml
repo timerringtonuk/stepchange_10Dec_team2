@@ -1,10 +1,10 @@
-name: Deploy prototype to GitHub Pages
+name: Deploy Roomwise prototype to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - 'modules/terrington-frontend/**'
+      - 'modules/terrington-roomwise/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -25,14 +25,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     defaults:
       run:
-        working-directory: modules/terrington-frontend
+        working-directory: modules/terrington-roomwise
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: modules/terrington-frontend/package-lock.json
+          cache-dependency-path: modules/terrington-roomwise/package-lock.json
       - run: npm ci
       - run: npm run build
         env:
@@ -40,6 +40,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: modules/terrington-frontend/dist
+          path: modules/terrington-roomwise/dist
       - id: deployment
         uses: actions/deploy-pages@v4
