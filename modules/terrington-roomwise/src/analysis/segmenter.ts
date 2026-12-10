@@ -18,7 +18,9 @@ function loadModel(): Promise<Segmenter> {
       const base = new URL(import.meta.env.BASE_URL, window.location.href).href
       env.allowRemoteModels = false
       env.allowLocalModels = true
-      env.localModelPath = `${base}models/`
+      // Must be a plain path, not a full http(s) URL: for URLs the library skips its local-file check,
+      // decides preprocessor_config.json is missing, and then fails with "this.processor is not a function".
+      env.localModelPath = `${import.meta.env.BASE_URL}models/`
       const wasm = env.backends.onnx.wasm
       if (wasm) {
         wasm.wasmPaths = {
@@ -27,7 +29,7 @@ function loadModel(): Promise<Segmenter> {
         }
         wasm.numThreads = 1
       }
-      return (await pipeline('image-segmentation', MODEL, { dtype: 'q8' })) as unknown as Segmenter
+      return (await pipeline('image-segmentation', MODEL, { dtype: 'q8', device: 'wasm' })) as unknown as Segmenter
     })()
     loading.catch(() => {
       loading = null

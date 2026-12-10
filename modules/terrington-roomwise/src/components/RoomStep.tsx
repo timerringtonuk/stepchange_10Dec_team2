@@ -75,7 +75,8 @@ export function RoomStep({ project, update }: Props) {
       }))
     } catch (e) {
       console.error(e)
-      setPhotoError('We could not analyse that photo in this browser. You can still type your measurements below.')
+      const detail = e instanceof Error ? e.message : String(e)
+      setPhotoError(`We could not analyse that photo in this browser (${detail}). You can still type your measurements below.`)
     } finally {
       setBusy(null)
     }
