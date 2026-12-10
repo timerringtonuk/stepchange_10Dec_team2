@@ -104,14 +104,14 @@ export function RoomStep({ project, update }: Props) {
 
   return (
     <section className="card">
-      <h1>Your room</h1>
-      <p className="lead">Add a photo and we'll work out what's in the room, where the windows and doors are, a rough size and your colours. Everything is editable.</p>
+      <h1>Show us your room</h1>
+      <p className="lead">Measure the room and tell us where the doors and windows are. That's what keeps the fit checks honest. A photo is an optional extra.</p>
 
-      {!photo && !busy && <p className="note">You're looking at a sample room. Add a photo to base everything on your own room.</p>}
+      {!photo && !busy && <p className="note">These are sample measurements. Replace them with your own, or add a photo for a rough starting point.</p>}
 
-      <div className="two-col">
+      <div className="two-col room-cols">
         <div>
-          <h2>1. Your photo</h2>
+          <h2>Optional extra: add a photo</h2>
           <ul className="checklist">
             {TIPS.map((t) => (
               <li key={t}>{t}</li>
@@ -173,7 +173,27 @@ export function RoomStep({ project, update }: Props) {
         </div>
 
         <div>
-          <h2>2. Measurements</h2>
+          <h2>Measure your room</h2>
+          <details className="guide" open={!photo}>
+            <summary>How to measure (about 5 minutes)</summary>
+            <ol>
+              <li>Use a tape measure, or a phone measuring app. Measure at floor level, wall to wall, not over furniture.</li>
+              <li>
+                <strong>Width:</strong> the wall you'd look at from the doorway, side to side.
+              </li>
+              <li>
+                <strong>Length:</strong> the other direction, doorway to the far wall.
+              </li>
+              <li>
+                <strong>Height:</strong> floor to ceiling. Most rooms are about 2.4 m.
+              </li>
+              <li>
+                For each door and window, measure its <strong>width</strong> and its <strong>distance from the start of the wall</strong> (west end for north and south walls, north end for east and west walls).
+              </li>
+              <li>Note anything that sticks out (radiators, chimney breasts, alcoves). You can add them as furniture later.</li>
+              <li>Round to the nearest 5 cm. If you're unsure, measure twice.</li>
+            </ol>
+          </details>
           <div className="badges">
             {room.confidence === 'estimated' && <span className="badge badge-terracotta">Estimated from your photo, please verify</span>}
             {room.confidence === 'manual' && <span className="badge badge-blue">Entered by you</span>}

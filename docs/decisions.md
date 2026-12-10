@@ -2,6 +2,15 @@
 
 Log of key decisions. Newest first.
 
+## 2026-12-10: Prototype follows the updated PRD's five-question journey (defaults proposed, owner to confirm)
+- **Decision:** The flow is now Who's it for, Budget, Vibe, Room, Show us your room, then the existing furniture, concepts, studio and plan steps. Answers are stored as one profile.
+- **Proposed defaults for conflicts in the new PRD (each needs an owner):**
+  1. **Personas:** the MVP serves Sophie (£500-£1,500). James (£50,000+) is future, because a luxury and bespoke catalogue is a much larger data problem. The budget slider stops at £2,500 and says so.
+  2. **Trust rules** from the earlier PRD stay as requirements (editable measurements, never "fits" without dimensions, no invented products or links), even though the new PRD doesn't repeat them.
+  3. **Room types:** living room only. Bedroom, bathroom and others are shown as "coming soon" because the catalogue and layout engine only cover living rooms.
+  4. **Python back end:** not adopted. The prototype is a browser-only app that doesn't need one yet.
+- **Photo analysis:** the new PRD puts photo-based dimension estimates in a later iteration. The in-browser photo analysis already built is kept as an optional extra on "Show us your room", not the main path. The main path is a measuring guide plus manual entry.
+
 ## 2026-12-10: Photo analysis runs in the browser with a bundled model
 - **Decision:** The uploaded photo is analysed locally by SegFormer-b0 (ADE20K) via Transformers.js, served from the app. Its output pre-fills the room size, windows and doors, existing furniture and colours for every later step.
 - **Why:** No API key is available, and running locally also answers the open privacy question for the prototype: photos never leave the device.

@@ -3,6 +3,7 @@
 
 import { CATALOGUE, COLOUR_HEX, STYLES } from './catalogue'
 import { clampInside, footprint, keptProduct, round, settle, spend, wallLength, type Lookup } from './logic'
+import { effectivePriorities } from './profile'
 import type { Brief, Category, Concept, ExistingItem, Placement, Product, Room, Wall } from './types'
 
 let seq = 0
@@ -20,8 +21,9 @@ export function alternativesFor(category: Category): Product[] {
 
 function neededCategories(room: Room, existing: ExistingItem[], brief: Brief): Category[] {
   const wanted: Category[] = ['sofa', 'coffee-table', 'rug', 'tv-unit', 'lamp']
-  if (room.width * room.length >= 12 || brief.priorities.includes('Seating')) wanted.push('armchair')
-  if (brief.priorities.includes('Storage')) wanted.push('shelf')
+  const priorities = effectivePriorities(brief)
+  if (room.width * room.length >= 12 || priorities.includes('Seating')) wanted.push('armchair')
+  if (priorities.includes('Storage')) wanted.push('shelf')
   const handled = new Set(existing.filter((e) => e.disposition !== 'replace').map((e) => e.category))
   return wanted.filter((c) => !handled.has(c))
 }
@@ -42,7 +44,7 @@ function score(prod: Product, brief: Brief, room: Room, mode: Mode, styleFocus: 
   } else if (Math.max(prod.w, prod.d) > shortest * 0.75) {
     s -= 20
   }
-  if (brief.priorities.includes('Space-saving')) s -= prod.w * prod.d
+  if (effectivePriorities(brief).includes('Space-saving')) s -= prod.w * prod.d
   const unit = Math.max(brief.budget, 1) / 5
   s -= (prod.price / unit) * (mode === 'value' ? 2 : 0.5)
   return s
@@ -233,7 +235,7 @@ export function buildConcepts(room: Room, existing: ExistingItem[], brief: Brief
   const first = buildOne(`${STYLES.find((s) => s.id === brief.style)?.name ?? 'Your style'}: your pick`, brief.style, 'best', room, existing, brief, new Set())
   remember(first)
 
-  const altStyle = STYLES.find((s) => s.id !== brief.style && s.id !== 'industrial')?.id ?? 'scandi'
+  const altStyle = brief.styles.find((s) => s !== brief.style) ?? STYLES.find((s) => s.id !== brief.style && s.id !== 'industrial')?.id ?? 'scandi'
   const altName = STYLES.find((s) => s.id === altStyle)?.name ?? altStyle
   const second = buildOne(`${altName}: a different take`, altStyle, 'best', room, existing, brief, used)
   remember(second)

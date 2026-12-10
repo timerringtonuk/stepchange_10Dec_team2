@@ -3,7 +3,9 @@
 Clickable Roomwise prototype (React + TypeScript + Vite) covering the one-day slice in `docs/prd.md` Appendix A.
 
 ## What it does
-Six steps: **Room** (photo checklist and upload, editable measurements, doors and windows, live floor plan) → **Furniture** (keep / replace / remove) → **Brief** (style, colours, budget, priorities) → **Concepts** (three differentiated designs with spend vs budget) → **Studio** (drag or keyboard-move items on a scaled plan, live fit checks, swap items, undo) → **Plan** (shortlist, totals, fit questions, print or copy).
+Nine steps. The first five are the PRD's questionnaire and together build one profile (`Brief` in `src/types.ts`): **Who** (multiple choice) → **Budget** (slider) → **Vibe** (preset styles, colours, optional inspiration image) → **Room** (room type, uses, priorities) → **Your room** (measuring guide, manual size, doors and windows, optional photo analysis). Then **Furniture** (keep / replace / remove) → **Concepts** (three designs with spend vs budget, plus side-by-side compare) → **Studio** (drag or keyboard-move items on a plan, 3D view, live fit checks, swap items, undo) → **Plan** (shortlist, totals, fit questions, print or copy).
+
+How the answers are used: the budget feeds spend and over-budget flags; the main style and the second style shape the first two concepts; colours score products; "who" and "uses" add visible priority rules (for example family with children adds storage), listed to the user on the Room step with the reason. These rules are deliberately simple and meant to be tuned.
 
 ## How to run
 Requires Node 22+.

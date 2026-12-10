@@ -25,6 +25,8 @@ Roomwise is being built as a team entry for the AI challenge (Step Change, Team 
 
 ## 3. Problem statement
 
+Furnishing or redecorating a room is time-consuming, fragmented and full of guesswork. People spend hours measuring spaces, browsing furniture websites and trying to imagine how everything will look together. Roomwise simplifies interior design by combining smartphone room scanning, AI-powered recommendations, 3D visualisation and furniture shopping into one seamless experience, tailored to any space, style or budget.
+
 - Manual tape-measure surveys are inconvenient and error-prone.
 - Furniture is scattered across multiple retailer sites.
 - It is difficult to assess whether products match an existing interior.
@@ -33,29 +35,40 @@ Roomwise is being built as a team entry for the AI challenge (Step Change, Team 
 
 ## 4. Users and jobs to be done
 
-Broad ambition: anyone, across budgets and room sizes. Initial design focus: UK-based people redecorating a living room on a limited budget using a smartphone.
+Broad ambition: anyone, across budgets and room sizes. **MVP focus: Sophie.** James is a future persona (see section 18), because serving a luxury budget needs a premium, partly bespoke catalogue, which is a much bigger data problem.
 
-| Persona / context | Job to be done | Needs |
-|---|---|---|
-| Budget-conscious renter | Refresh a room without permanent changes | Affordable, removable, space-conscious ideas |
-| First-time home buyer (Added, to validate) | Furnish a new place quickly without overspending | A clear shortlist within budget, confidence that items fit, one cohesive look |
-| Small-space dweller (Added, to validate) | Make a compact room work harder | Accurate fit and clearance checks, multi-purpose or compact products |
-| Design enthusiast | Explore and compare looks | Editable concepts and saved alternatives |
+### Persona 1: Sophie, the Budget-Conscious Renter (MVP focus)
+Age 27 | Budget: £500-£1,500
 
-### Pain points by persona (Added)
+**Goal:** Make her small rented flat stylish without overspending.
 
-| Persona | Pain points (from section 3) |
-|---|---|
-| Budget-conscious renter | Tape-measure surveys; products scattered across retailers; hard to match an existing interior; cost surprises |
-| First-time home buyer | Too much research and comparison; unsure what suits the space; hard to picture the end result |
-| Small-space dweller | Measurement errors matter most; fear of buying something that does not fit |
-| Design enthusiast | Hard to compare looks side by side; concepts are disconnected from real, buyable products |
+**Key pain points:**
+- Limited space: unsure what furniture will fit.
+- Tight budget: struggles to find affordable, stylish options.
+- Endless browsing: furniture is scattered across websites.
+- Design uncertainty: can't visualise how pieces will look together.
+
+**Core need:** "Help me create a beautiful space without breaking the bank or wasting hours searching."
+
+### Persona 2: James, the Luxury Homeowner (future)
+Age 45 | Budget: £50,000-£150,000+
+
+**Goal:** Transform his luxury home into a sophisticated, bespoke living space featuring premium furniture and designer furnishings.
+
+**Key pain points:**
+- High expectations: struggles to find exclusive, high-end furniture that reflects his personal taste.
+- Design confidence: wants to visualise how luxury pieces work together before making expensive purchases.
+- Time constraints: doesn't want to spend hours browsing designer brands and boutiques.
+- Personalisation: finds generic interior design recommendations uninspiring.
+- Sourcing: wants access to premium, rare and bespoke pieces from international designers.
+
+**Core need:** "I want an exceptional, personalised interior that reflects my lifestyle, without spending my valuable time sourcing and coordinating every detail."
 
 ## 5. Product scope
 
 ### In scope for MVP
 
-- Responsive web app with phone-first guided photo capture and manual dimension correction.
+- Responsive web app with a five-step questionnaire (who, budget, vibe, room, show us your room) and a measuring guide with manual dimension entry. Photo capture is an optional extra; automatic estimation is a future iteration.
 - One-room project creation, walls/doors/windows approximation and basic editable 2D/3D room representation.
 - Keep/remove/replace tagging for existing furniture.
 - Style onboarding via presets, free text and optional inspiration images.
@@ -76,8 +89,8 @@ Broad ambition: anyone, across budgets and room sizes. Initial design focus: UK-
 | ID | Priority | Requirement | Testable outcome |
 |---|---|---|---|
 | FR-001 | Must | Create guest or account-based room project; allow save on sign-in | Project persists after refresh for signed-in user; guest informed of limits. |
-| FR-002 | Must | Guide user to take a single room photograph; allow up to 7 more (8 total) to improve the estimate | Show capture checklist and reject unsupported or unreadable files. A one-photo estimate carries a stronger accuracy warning and is never shown as verified. |
-| FR-003 | Must | Estimate room geometry and display confidence/limitations | Never present estimated dimensions as verified; prompt user to check key lengths. |
+| FR-002 | Could (future) | Photograph the room to estimate dimensions (one photo is enough to start). The prototype offers this as an optional extra | Reject unsupported or unreadable files. A photo estimate carries a clear accuracy warning and is never shown as verified. |
+| FR-003 | Could (future) | Estimate room geometry from photos and display confidence/limitations | Never present estimated dimensions as verified; prompt user to check key lengths. |
 | FR-004 | Must | Edit dimensions, wall segments, doors and windows | Changes immediately update room model and fit checks. |
 | FR-005 | Must | Tag existing items as keep, replace or remove | Kept items remain in design constraints; unknown dimensions are flagged. |
 | FR-006 | Must | Capture room use, preferred styles, colours, budget and priorities | User can revise inputs without starting again. |
@@ -92,11 +105,25 @@ Broad ambition: anyone, across budgets and room sizes. Initial design focus: UK-
 | FR-015 | Could | Natural-language conversational refinements | Changes are previewed and reversible. |
 | FR-016 | Could | Advanced spatial scanning where device supports it | Fallback capture is always available. |
 | FR-017 | Won't (MVP) | Retailer checkout within Roomwise | Purchases occur on retailer sites. |
+| FR-018 | Must | Collect the user profile in five steps: who it's for (multiple choice), budget (slider), vibe (preset styles), room type and details, and room information | Answers are saved together as one profile; the user can go back and change any answer without losing the others. |
+| FR-019 | Must | Provide a measuring guide and manual entry for room size, doors and windows | A user with no photo can complete the journey; measurements entered by the user are labelled as such. |
 
 ## 7. Core user journeys
 
+### Proposed user journey: MVP and future iterations
+
+| Stage | MVP | Future iterations |
+|---|---|---|
+| Who's it for? | Multiple-choice questions to understand the user's circumstances (e.g. student, family). | AI/LLM analyses user inputs to build a richer profile. |
+| What's your budget? | Slider to establish how much the user wants to spend. | Integration with banking apps to help establish affordability. |
+| What's your vibe? | Users select their preferred interior design styles from a predefined list. | Upload inspiration boards or Pinterest images for AI-powered style analysis. |
+| Where's the room? | Select room type (e.g. bedroom, bathroom) and provide additional details. | Photograph the room to automatically estimate dimensions. |
+| Show us your room | Upload room information to support recommendations (specific functionality to be defined). | Advanced room scanning and automated measurements. |
+
+Prototype interpretation (proposed, to confirm): "Show us your room" is a measuring guide with manual entry of room size, doors and windows, plus keep/replace tagging of existing furniture. A photo upload is an optional extra. Only living rooms are designed so far; other room types are shown as "coming soon".
+
 ### Journey A: First room design
-Landing page, create project, guided photo capture, review/edit room dimensions, mark furniture to keep, enter style, use and budget, generate concepts, inspect layout and products, swap items, save/export shortlist.
+Landing page, who's it for, budget, vibe, room type and details, show us your room (measure and enter dimensions, doors and windows), mark furniture to keep, generate concepts, inspect layout and products, swap items, save/export shortlist.
 
 ### Journey B: Fit-first shopping
 Open existing project, select empty area, set item type and max dimensions, receive compatible candidates, inspect dimensions and clearances, compare price/retailer, follow outbound purchase link.
@@ -187,10 +214,10 @@ Suggested architecture, to validate with a prototype: TypeScript/React front end
 
 | Phase | Deliverables | Exit criteria |
 |---|---|---|
-| 0: Feasibility spike | Prototype capture, room editing, fit checks, retailer feed quality | Demonstrate reliable correction workflow and non-fabricated product links. |
+| 0: Feasibility spike | Prototype questionnaire, manual room entry, fit checks, retailer feed quality | Demonstrate reliable correction workflow and non-fabricated product links. |
 | 1: MVP | Single-room capture, editable model, style brief, concepts, shortlist, outbound shopping | End-to-end user tests pass critical journeys. |
-| 2: Enhanced studio | Better 3D, item swaps, conversational refinement, more retailers | Improved task completion and recommendation relevance. |
-| 3: Advanced spatial | Optional depth/LiDAR workflows, richer AR, multi-room planning | Device coverage, accuracy and economics validated. |
+| 2: Enhanced studio | Photo-based dimension estimates, inspiration boards, better 3D, item swaps, conversational refinement, more retailers | Improved task completion and recommendation relevance. |
+| 3: Advanced spatial | Advanced room scanning, optional depth/LiDAR workflows, richer AR, multi-room planning, luxury and bespoke sourcing (James) | Device coverage, accuracy and economics validated. |
 
 ## 15. User stories and acceptance criteria
 
@@ -242,6 +269,10 @@ Targets are hypotheses for pilot validation, not existing performance data. Inst
 | Keep/remove/replace existing furniture | Proposed; avoids unnecessary purchases. |
 | Retailer checkout via outbound links | Proposed; reduces payment and fulfilment complexity. |
 | No unrestricted scraping | Recommended legal and operational constraint. |
+| Sophie (£500-£1,500) is the MVP persona; James (£50,000+) is future | Proposed, owner to confirm. A luxury, bespoke catalogue is a separate and much larger data problem, and one budget slider would otherwise promise things the catalogue cannot deliver. |
+| Trust rules from the earlier draft stay as requirements | Proposed: editable measurements, never "fits" without dimensions, no invented products or links (section 10). |
+| Living room only for the MVP; other room types shown as "coming soon" | Proposed, owner to confirm. The layout engine and catalogue cover living rooms only. |
+| No Python back end for the MVP | The prototype is a browser-only app and does not need one. Revisit when real catalogue feeds or AI services are needed. |
 
 ## 19. Open questions and decisions required
 

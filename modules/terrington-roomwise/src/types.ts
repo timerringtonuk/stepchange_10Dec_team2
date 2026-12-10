@@ -57,10 +57,15 @@ export interface PhotoSummary {
   analysedAt: string
 }
 
+// The user's profile: answers to the five questions (who, budget, vibe, room, room details).
 export interface Brief {
-  style: string
-  colours: string[]
+  who: string[]
   budget: number
+  styles: string[] // in order of preference; styles[0] is the main style
+  style: string // always styles[0], kept for the concept generator
+  colours: string[]
+  roomType: string
+  uses: string[]
   priorities: string[]
 }
 

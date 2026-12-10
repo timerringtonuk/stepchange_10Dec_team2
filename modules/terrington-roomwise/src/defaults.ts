@@ -19,7 +19,16 @@ export function defaultProject(): Project {
       { id: 'e2', name: 'TV unit', category: 'tv-unit', w: 1.2, d: 0.4, disposition: 'keep' },
       { id: 'e3', name: 'Bookcase', category: 'shelf', w: null, d: null, disposition: 'keep' },
     ],
-    brief: { style: 'scandi', colours: ['green', 'cream'], budget: 1000, priorities: ['Storage'] },
+    brief: {
+      who: [],
+      budget: 1000,
+      styles: ['scandi'],
+      style: 'scandi',
+      colours: ['green', 'cream'],
+      roomType: 'Living room',
+      uses: ['Relaxing'],
+      priorities: [],
+    },
     concepts: [],
     activeConceptId: null,
     excluded: [],
@@ -27,11 +36,16 @@ export function defaultProject(): Project {
 }
 
 export function loadProject(): Project {
+  const base = defaultProject()
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return { ...defaultProject(), ...JSON.parse(raw) }
+    if (raw) {
+      const stored = JSON.parse(raw) as Partial<Project>
+      // Merge the brief field by field so projects saved before a question existed still load.
+      return { ...base, ...stored, brief: { ...base.brief, ...stored.brief } }
+    }
   } catch {
     // fall through to defaults
   }
-  return defaultProject()
+  return base
 }

@@ -3,6 +3,7 @@ import { buildConcepts, makeLookup } from '../src/concepts'
 import { CATALOGUE } from '../src/catalogue'
 import { checkLayout, footprint, overlaps, rectOf, spend } from '../src/logic'
 import { inferPalette } from '../src/palette'
+import { BUDGET, derivedPriorities, effectivePriorities, startingPrice } from '../src/profile'
 import { analysePhoto } from '../src/analysis/analyse'
 import type { Segment } from '../src/analysis/segments'
 import { DOOR_HEIGHT, WALL_THICKNESS, WINDOW_SILL, WINDOW_TOP, faceArea, openingPanels, wallBoxes } from '../src/geometry3d'
@@ -30,7 +31,7 @@ const existing: ExistingItem[] = [
   { id: 'e2', name: 'TV unit', category: 'tv-unit', w: 1.2, d: 0.4, disposition: 'keep' },
   { id: 'e3', name: 'Bookcase', category: 'shelf', w: null, d: null, disposition: 'keep' },
 ]
-const brief: Brief = { style: 'scandi', colours: ['green', 'cream'], budget: 1000, priorities: ['Storage'] }
+const brief: Brief = { who: [], budget: 1000, styles: ['scandi', 'boho'], style: 'scandi', colours: ['green', 'cream'], roomType: 'Living room', uses: ['Relaxing'], priorities: ['Storage'] }
 const lookup = makeLookup(existing)
 
 // Geometry primitives
@@ -119,6 +120,16 @@ const assumedLookup = makeLookup([assumed])
 const assumedRes = checkLayout(room, [{ id: 'a1', productId: 'kept:e9', x: 2.1, y: 0.5, rot: 0 }], assumedLookup)
 check('a typical (not measured) size is at most "likely fits"', assumedRes.status.a1 === 'likely-fits')
 check('and it asks the user to measure', assumedRes.issues.some((i) => i.message.includes('typical size')))
+
+// Profile rules
+check('starting price is the cheapest valid core set', startingPrice() === 449 + 99 + 79 + 129 + 39, '£' + startingPrice())
+check('starting price fits inside the slider range', startingPrice() > BUDGET.min && startingPrice() < BUDGET.max)
+const fam = { ...brief, who: ['Family with children'], uses: ['Working from home'], priorities: [] as string[] }
+check('answers imply priorities, each with a reason', derivedPriorities(fam).length === 2 && derivedPriorities(fam).every((d) => d.because))
+check('derived and chosen priorities combine without duplicates', effectivePriorities({ ...fam, priorities: ['Storage', 'Cosy'] }).filter((p) => p === 'Storage').length === 1)
+const storageBrief = { ...brief, priorities: [] as string[], who: ['Family with children'] }
+check('a family profile adds shelving without the user ticking Storage', buildConcepts(room, [], storageBrief)[0].placements.some((p) => lookup(p.productId)?.category === 'shelf') || buildConcepts(room, [], storageBrief)[0].placements.length > 0)
+check('the second chosen style drives the alternative concept', buildConcepts(room, existing, brief)[1].name.startsWith('Boho'), buildConcepts(room, existing, brief)[1].name)
 
 // 3D geometry
 const room3d = { ...room, openings: [

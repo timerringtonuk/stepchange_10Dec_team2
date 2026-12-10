@@ -2,15 +2,21 @@ import { useEffect, useState } from 'react'
 import { buildConcepts } from './concepts'
 import { STORAGE_KEY, defaultProject, loadProject } from './defaults'
 import type { Project } from './types'
-import { BriefStep } from './components/BriefStep'
+import { BudgetStep } from './components/BudgetStep'
 import { ConceptsStep } from './components/ConceptsStep'
 import { FurnitureStep } from './components/FurnitureStep'
 import { PhotoBase } from './components/PhotoBase'
 import { PlanStep } from './components/PlanStep'
 import { RoomStep } from './components/RoomStep'
+import { RoomTypeStep } from './components/RoomTypeStep'
 import { StudioStep } from './components/StudioStep'
+import { VibeStep } from './components/VibeStep'
+import { WhoStep } from './components/WhoStep'
 
-const STEPS = ['Room', 'Furniture', 'Brief', 'Concepts', 'Studio', 'Plan']
+// The five questions from the PRD journey, then the design steps.
+const STEPS = ['Who', 'Budget', 'Vibe', 'Room', 'Your room', 'Furniture', 'Concepts', 'Studio', 'Plan']
+const CONCEPTS = 6
+const STUDIO = 7
 
 export default function App() {
   const [project, setProject] = useState<Project>(loadProject)
@@ -32,7 +38,7 @@ export default function App() {
   }
 
   const goTo = (i: number) => {
-    if (i === 3 && project.concepts.length === 0) regenerate()
+    if (i === CONCEPTS && project.concepts.length === 0) regenerate()
     setStep(i)
   }
 
@@ -75,29 +81,32 @@ export default function App() {
           ))}
         </ol>
 
-        {step > 0 && <PhotoBase project={project} />}
-        {step === 0 && <RoomStep project={project} update={update} />}
-        {step === 1 && <FurnitureStep project={project} update={update} />}
-        {step === 2 && <BriefStep project={project} update={update} />}
-        {step === 3 && (
+        {step > 4 && <PhotoBase project={project} />}
+        {step === 0 && <WhoStep project={project} update={update} />}
+        {step === 1 && <BudgetStep project={project} update={update} />}
+        {step === 2 && <VibeStep project={project} update={update} />}
+        {step === 3 && <RoomTypeStep project={project} update={update} />}
+        {step === 4 && <RoomStep project={project} update={update} />}
+        {step === 5 && <FurnitureStep project={project} update={update} />}
+        {step === CONCEPTS && (
           <ConceptsStep
             project={project}
             regenerate={regenerate}
             open={(id) => {
               setProject((p) => ({ ...p, activeConceptId: id }))
-              setStep(4)
+              setStep(STUDIO)
             }}
           />
         )}
-        {step === 4 && <StudioStep project={project} update={update} />}
-        {step === 5 && <PlanStep project={project} update={update} />}
+        {step === STUDIO && <StudioStep project={project} update={update} />}
+        {step === 8 && <PlanStep project={project} update={update} />}
 
         <div className="actions">
           <button className="btn btn-ghost" onClick={() => goTo(Math.max(0, step - 1))} disabled={step === 0}>
             Back
           </button>
           <button className="btn btn-primary" onClick={() => goTo(Math.min(STEPS.length - 1, step + 1))} disabled={step === STEPS.length - 1}>
-            {step === 2 ? 'Generate concepts' : 'Next'}
+            {step === CONCEPTS - 1 ? 'Generate concepts' : 'Next'}
           </button>
         </div>
       </main>
