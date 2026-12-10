@@ -40,5 +40,7 @@ npm run build
 - [x] Logic checks (`npm run test:logic`)
 - [ ] Tested in a browser by a person
 - [x] Side-by-side concept compare (FR-014) and inspiration-image palette inference with accept/ignore (FR-013, runs in the browser)
-- [ ] 3D room view
+- [x] Read-only 3D room view in the studio (Three.js, lazy-loaded): walls cut around doors and windows, items as boxes at typical heights, conflicts outlined, keyboard orbit. Heights are approximate (`CATEGORY_HEIGHT` in `src/catalogue.ts`)
+- [ ] 3D view checked visually in a browser (geometry and scene construction are tested in Node; rendering is not)
+- [ ] Editing items in 3D
 - [ ] Ready to integrate into `app/`

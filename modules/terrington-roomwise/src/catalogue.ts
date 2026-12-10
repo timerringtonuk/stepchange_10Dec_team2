@@ -77,6 +77,18 @@ export const COLOUR_HEX: Record<string, string> = {
   white: '#F4F2EE',
 }
 
+// APPROXIMATE typical heights in metres, used only by the 3D view. The sample catalogue has no height data;
+// a real product feed should supply it per product.
+export const CATEGORY_HEIGHT: Record<Category, number> = {
+  sofa: 0.85,
+  armchair: 0.85,
+  'coffee-table': 0.42,
+  rug: 0.02,
+  'tv-unit': 0.5,
+  shelf: 1.4,
+  lamp: 1.5,
+}
+
 export const CATEGORY_LABEL: Record<Category, string> = {
   sofa: 'Sofa',
   armchair: 'Armchair',

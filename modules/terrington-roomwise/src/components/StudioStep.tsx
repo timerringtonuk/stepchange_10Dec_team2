@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { CATEGORY_LABEL } from '../catalogue'
 import { alternativesFor, makeLookup } from '../concepts'
 import { FIT_LABEL, checkLayout, clampInside, spend } from '../logic'
 import type { Concept, Placement, Project } from '../types'
 import { FloorPlan } from './FloorPlan'
+
+const Room3D = lazy(() => import('./Room3D'))
 
 interface Props {
   project: Project
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export function StudioStep({ project, update }: Props) {
+  const [view, setView] = useState<'plan' | '3d'>('plan')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [history, setHistory] = useState<Placement[][]>([])
   const lookup = useMemo(() => makeLookup(project.existing), [project.existing])
@@ -96,18 +99,39 @@ export function StudioStep({ project, update }: Props) {
 
       <div className="studio">
         <div>
-          <FloorPlan
-            room={project.room}
-            placements={concept.placements}
-            lookup={lookup}
-            status={status}
-            selectedId={selectedId}
-            showDoorZones
-            onSelect={setSelectedId}
-            onMoveStart={snapshot}
-            onMove={move}
-          />
-          <p className="muted">Drag items, or select one and use the arrow keys (hold Shift for bigger steps). The dashed area in front of a door must stay clear.</p>
+          <div className="tabs" role="group" aria-label="View">
+            <button className={`version${view === 'plan' ? ' version-active' : ''}`} aria-pressed={view === 'plan'} onClick={() => setView('plan')}>
+              Plan view
+            </button>
+            <button className={`version${view === '3d' ? ' version-active' : ''}`} aria-pressed={view === '3d'} onClick={() => setView('3d')}>
+              3D view
+            </button>
+          </div>
+          {view === 'plan' ? (
+            <>
+              <FloorPlan
+                room={project.room}
+                placements={concept.placements}
+                lookup={lookup}
+                status={status}
+                selectedId={selectedId}
+                showDoorZones
+                onSelect={setSelectedId}
+                onMoveStart={snapshot}
+                onMove={move}
+              />
+              <p className="muted">Drag items, or select one and use the arrow keys (hold Shift for bigger steps). The dashed area in front of a door must stay clear.</p>
+            </>
+          ) : (
+            <>
+              <Suspense fallback={<p className="muted">Loading 3D view…</p>}>
+                <Room3D room={project.room} placements={concept.placements} lookup={lookup} status={status} />
+              </Suspense>
+              <p className="muted">
+                Drag to orbit, scroll or pinch to zoom. The 3D view is read-only: switch to the plan view to move things. Item heights are typical values for each type, not measured, so treat the 3D view as indicative. Items outlined in terracotta have a fit problem.
+              </p>
+            </>
+          )}
         </div>
 
         <aside className="inspector" aria-label="Item details">

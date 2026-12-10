@@ -3,6 +3,8 @@ import { buildConcepts, makeLookup } from '../src/concepts'
 import { CATALOGUE } from '../src/catalogue'
 import { checkLayout, footprint, overlaps, rectOf, spend } from '../src/logic'
 import { inferPalette } from '../src/palette'
+import { DOOR_HEIGHT, WALL_THICKNESS, WINDOW_SILL, WINDOW_TOP, faceArea, openingPanels, wallBoxes } from '../src/geometry3d'
+import { buildRoomGroup, disposeGroup } from '../src/scene3d'
 import type { Brief, ExistingItem, Placement, Room } from '../src/types'
 
 let failed = 0
@@ -84,6 +86,27 @@ const pal = inferPalette(mostlyGreen)
 check('palette finds the dominant colour first', pal[0]?.colour === 'green', JSON.stringify(pal))
 check('palette ignores tiny slivers', !pal.some((c) => c.colour === 'black'))
 check('palette ignores transparent pixels', inferPalette([10, 200, 10, 0, 10, 200, 10, 0]).length === 0)
+
+// 3D geometry
+const room3d = { ...room, openings: [
+  { id: 'd', kind: 'door' as const, wall: 'south' as const, offset: 0.4, width: 0.8 },
+  { id: 'w', kind: 'window' as const, wall: 'north' as const, offset: 1.2, width: 1.5 },
+] }
+const T = WALL_THICKNESS
+const pieces = wallBoxes(room3d).filter((b) => !(Math.abs(b.x1 - b.x0 - T) < 1e-9 && Math.abs(b.y1 - b.y0 - T) < 1e-9))
+const wallArea = pieces.reduce((s, b) => s + faceArea(b), 0)
+const full = 2 * (room3d.width + room3d.length) * room3d.height
+const holes = 0.8 * DOOR_HEIGHT + 1.5 * (WINDOW_TOP - WINDOW_SILL)
+check('wall pieces leave exactly the door and window openings', Math.abs(wallArea - (full - holes)) < 1e-6, `${wallArea.toFixed(3)} vs ${(full - holes).toFixed(3)}`)
+check('one pane per opening', openingPanels(room3d).length === 2)
+check('openings beyond the wall are clipped, not NaN', wallBoxes({ ...room3d, openings: [{ id: 'x', kind: 'window', wall: 'north', offset: 4.0, width: 2 }] }).every((b) => [b.x0, b.x1, b.y0, b.y1].every(Number.isFinite)))
+
+const sceneConcept = concepts[0]
+const group = buildRoomGroup(room3d, sceneConcept.placements, lookup, checkLayout(room3d, sceneConcept.placements, lookup).status)
+let meshes = 0
+group.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh) meshes++ })
+check('3D scene contains the floor, walls, panes and every item', meshes >= 1 + pieces.length + 2 + sceneConcept.placements.length, `${meshes} meshes`)
+disposeGroup(group)
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed')
 process.exit(failed ? 1 : 0)

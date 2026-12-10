@@ -768,3 +768,5 @@ textarea {
 .table tr.differs th, .table tr.differs td { background: #f3efe8; }
 .diff-badge { margin-left: 0.5rem; }
 @media (max-width: 820px) { .compare-cols { grid-template-columns: 1fr; } }
+.view3d { width: 100%; border: 1px solid var(--taupe); border-radius: 12px; overflow: hidden; background: var(--ivory); }
+.view3d canvas { display: block; width: 100%; }
