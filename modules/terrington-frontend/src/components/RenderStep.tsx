@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { renderRoom } from '../api/mockApi'
+import { renderRoom } from '../api/client'
 import type { RenderResult, RoomSpec, StyleChoice } from '../types'
 import { CompareSlider } from './CompareSlider'
 import { FidelityPanel } from './FidelityPanel'
@@ -60,8 +60,9 @@ export function RenderStep({ source, spec, style, onBack, onRestart }: Props) {
         setVersions((v) => [...v, result])
         setActive(count.current)
         count.current += 1
-      } catch {
-        setError('Something went wrong while rendering. Your inputs are saved, so you can try again.')
+      } catch (e) {
+        const detail = e instanceof Error ? `${e.message} ` : ''
+        setError(`${detail}Your inputs are saved, so you can try again.`)
       } finally {
         setBusy(false)
       }

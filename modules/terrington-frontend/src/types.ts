@@ -62,6 +62,8 @@ export interface RenderResult {
   imageUrl: string
   // Mock only: the real render engine returns a finished image and no filter.
   previewFilter?: string
+  // True when the backend's render engine is still the stub (image is the unmodified source).
+  isMockRender?: boolean
   prompt: string
   instruction?: string
   fidelity: FidelityReport

@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { analyzeRoom } from '../api/mockApi'
+import { analyzeRoom } from '../api/client'
 import { SAMPLE_ROOM_URL } from '../sampleRoom'
 import type { RoomSpec } from '../types'
 
-const MAX_MB = 10
+const MAX_MB = 20
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp']
 
 interface Props {
@@ -46,8 +46,8 @@ export function UploadStep({ onAnalyzed }: Props) {
     try {
       const spec = await analyzeRoom(preview)
       onAnalyzed(preview, spec)
-    } catch {
-      setError('We could not analyse that image. Try another one.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'We could not analyse that image. Try another one.')
       setBusy(false)
     }
   }

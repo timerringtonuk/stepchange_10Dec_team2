@@ -15,6 +15,9 @@ npm run dev      # http://localhost:5173
 npm run build    # type-check and production build
 ```
 
+## Using the real backend
+By default the app uses the mock. To call `modules/terrington-backend` instead, create `.env.local` with `VITE_USE_BACKEND=true` (see `.env.example`) and run the backend too. `src/api/client.ts` switches between the two; `/api` is proxied to `localhost:8787` in dev.
+
 ## Inputs / outputs (the contract)
 All shapes are in `src/types.ts`. The mock backend is a single file, `src/api/mockApi.ts`. Replace these two functions with real calls:
 
