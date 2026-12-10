@@ -55,6 +55,8 @@ export interface RenderRequest {
   spec: RoomSpec
   style: StyleChoice
   instruction?: string
+  // Mock only: earlier edits, so each edit builds on the last.
+  previousInstructions?: string[]
 }
 
 export interface RenderResult {
@@ -66,5 +68,7 @@ export interface RenderResult {
   isMockRender?: boolean
   prompt: string
   instruction?: string
+  // Plain-language explanation of what an edit did (or why it did nothing).
+  note?: string
   fidelity: FidelityReport
 }

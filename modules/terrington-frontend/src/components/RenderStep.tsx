@@ -46,6 +46,7 @@ export function RenderStep({ source, spec, style, onBack, onRestart }: Props) {
   const [draft, setDraft] = useState('')
   const started = useRef(false)
   const count = useRef(0)
+  const applied = useRef<string[]>([])
 
   const run = useCallback(
     async (instruction?: string) => {
@@ -54,9 +55,10 @@ export function RenderStep({ source, spec, style, onBack, onRestart }: Props) {
       setProgress([])
       try {
         const result = await renderRoom(
-          { sourceUrl: source, spec, style, instruction },
+          { sourceUrl: source, spec, style, instruction, previousInstructions: applied.current },
           (m) => setProgress((p) => [...p, m]),
         )
+        if (instruction) applied.current = [...applied.current, instruction]
         setVersions((v) => [...v, result])
         setActive(count.current)
         count.current += 1
@@ -139,6 +141,12 @@ export function RenderStep({ source, spec, style, onBack, onRestart }: Props) {
             </div>
             <FidelityPanel report={current.fidelity} />
           </div>
+
+          {current.note && (
+            <p className="note" role="status">
+              {current.note}
+            </p>
+          )}
 
           {versions.length > 1 && (
             <div className="versions" role="tablist" aria-label="Render versions">

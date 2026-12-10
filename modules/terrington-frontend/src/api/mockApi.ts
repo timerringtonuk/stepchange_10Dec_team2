@@ -1,9 +1,10 @@
 // MOCK BACKEND. Replace these functions with real calls once the backend exists.
 // Contract: see ../types.ts
 
-import { SAMPLE_BOXES, SAMPLE_ROOM_URL } from '../sampleRoom'
+import { SAMPLE_BOXES, SAMPLE_ROOM_URL, sampleRoomUrl } from '../sampleRoom'
 import { STYLE_PRESETS } from '../data/styles'
 import type { RenderRequest, RenderResult, RoomSpec, StyleChoice } from '../types'
+import { planEdits } from './instructions'
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -40,45 +41,70 @@ export function buildPrompt(spec: RoomSpec, style: StyleChoice, instruction?: st
     items,
     `Materials: ${spec.materials.join(', ') || 'unspecified'}.`,
     `Lighting: ${spec.lighting || 'unspecified'}.`,
-    instruction ? `Requested change: ${instruction}. Change only this.` : '',
+    instruction ? `Requested changes: ${instruction}. Change only this.` : '',
   ]
     .filter(Boolean)
     .join('\n')
 }
 
+const UNSUPPORTED_HINT =
+  "this prototype can only simulate colour changes for the sofa, rug, walls, floor, plant, lamp, door or table (for example \"make the sofa blue\"), and lighting changes like \"warmer\", \"brighter\" or \"darker\"."
+
 export async function renderRoom(
   req: RenderRequest,
   onProgress: (message: string) => void,
 ): Promise<RenderResult> {
-  const prompt = buildPrompt(req.spec, req.style, req.instruction)
+  const instructions = [...(req.previousInstructions ?? []), ...(req.instruction ? [req.instruction] : [])]
+  const prompt = buildPrompt(req.spec, req.style, instructions.join('; ') || undefined)
   const preset = STYLE_PRESETS.find((p) => p.id === req.style.presetId)
   const isSample = req.sourceUrl === SAMPLE_ROOM_URL
+  const isEdit = Boolean(req.instruction)
+  const plan = planEdits(instructions)
 
-  onProgress('Building render prompt from room spec')
+  onProgress(isEdit ? 'Applying your change to the room spec' : 'Building render prompt from room spec')
   await sleep(700)
   onProgress('Generating render (attempt 1)')
-  await sleep(1800)
+  await sleep(isEdit ? 1200 : 1800)
   onProgress('Checking fidelity against the original')
-  await sleep(1000)
-  onProgress('Fidelity 78% is below the 85% threshold. Retrying')
-  await sleep(900)
-  onProgress('Generating render (attempt 2)')
-  await sleep(1800)
-  onProgress('Checking fidelity again')
-  await sleep(900)
+  await sleep(isEdit ? 700 : 1000)
+  if (!isEdit) {
+    onProgress('Fidelity 78% is below the 85% threshold. Retrying')
+    await sleep(900)
+    onProgress('Generating render (attempt 2)')
+    await sleep(1800)
+    onProgress('Checking fidelity again')
+    await sleep(900)
+  }
 
-  const filter = `${preset?.previewFilter ?? ''}${req.instruction ? ' saturate(1.12)' : ''}`.trim()
+  // Item colour edits can only be simulated on the sample room, where we can redraw it.
+  const canRecolour = isSample && Object.keys(plan.colors).length > 0
+  const filter = [preset?.previewFilter, ...plan.filters].filter(Boolean).join(' ')
+
+  let note: string | undefined
+  if (isEdit) {
+    const last = planEdits([req.instruction!])
+    const unrecognised = last.ignored.length > 0
+    const colourOnPhoto = !isSample && Object.keys(last.colors).length > 0
+    if (unrecognised) {
+      note = `Nothing changed: ${UNSUPPORTED_HINT}`
+    } else if (colourOnPhoto) {
+      note = `Colour changes to individual items only work on the sample room in this prototype, so your photo is unchanged. Lighting changes (warmer, brighter, darker) still apply. A real render engine would handle both.`
+    } else {
+      note = `Applied: ${last.applied.join(', ')}.`
+    }
+  }
 
   return {
     id: uid(),
-    imageUrl: req.sourceUrl,
+    imageUrl: canRecolour ? sampleRoomUrl(plan.colors) : req.sourceUrl,
     previewFilter: filter || undefined,
     prompt,
     instruction: req.instruction,
+    note,
     fidelity: {
-      score: 0.88,
+      score: isEdit ? 0.9 : 0.88,
       threshold: 0.85,
-      attempts: 2,
+      attempts: isEdit ? 1 : 2,
       differences: [
         {
           id: uid(),
