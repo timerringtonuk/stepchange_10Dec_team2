@@ -1,20 +1,21 @@
-# RoomRender (AI Challenge, Team 2)
+# Roomwise (AI Challenge, Team 2)
 
-Upload a room plan or photo, pick a style, and get a photorealistic render, plus a fidelity check that shows what the AI changed. Proof of concept for our AI challenge.
+Make confident, affordable interior design accessible to anyone: capture your room with your phone, get editable room measurements, and receive design concepts with real, dimension-checked products within your budget. Full requirements are in [docs/prd.md](docs/prd.md).
+
+> The prototype currently in `modules/` was built for an earlier idea (RoomRender: upload a room, pick a style, get a render with a fidelity check). It is being re-aligned to Roomwise. The earlier PRD draft is in `docs/archive/`.
 
 Everyone builds their own piece in `modules/`, and we merge the best parts into one application in `app/`.
 
 ## Status
 
-- [x] Idea agreed and PRD drafted (`docs/prd.md`)
-- [x] Frontend design (`docs/design/frontend-design.md`)
-- [x] Clickable frontend prototype on a mocked backend (`modules/terrington-frontend`)
-- [x] Optional Claude backend for analysis and fidelity check (`modules/terrington-backend`, needs an API key)
+- [x] PRD (`docs/prd.md`)
+- [ ] Frontend designs for Roomwise (earlier RoomRender design is in `docs/design/`)
+- [ ] Roomwise prototype build
 - [ ] Everyone adds their own module
 - [ ] Integrate into `app/`
 - [ ] Demo script
 
-## Try the prototype
+## Try the current prototype (earlier RoomRender idea)
 
 Requires Node 22+.
 

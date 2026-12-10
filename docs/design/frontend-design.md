@@ -1,5 +1,7 @@
 # RoomRender: Frontend Design
 
+> **Note:** This describes the earlier RoomRender prototype. The product is now Roomwise (`docs/prd.md`), so the screens need redesigning around capture, room editor, brief, concepts, studio and shopping plan. The palette, type and accessibility choices below still apply.
+
 Working prototype: `modules/terrington-frontend` (run `npm run dev`). Screenshots of each screen below can be added to this folder.
 
 ## Design principles
