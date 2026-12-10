@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Dev tool: renders the example image for one style. Used to export public/styles/<id>.jpg -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e9e6e0}</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+  import { renderStylePreview } from '/stylepreview.js';
+  renderStylePreview(document.body, new URLSearchParams(location.search).get('style'));
+</script>
+</body>
+</html>
