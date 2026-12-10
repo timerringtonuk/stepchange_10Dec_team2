@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Dev tool: renders one illustrative room image. ?style=scandinavian&room=living|bedroom|dining|office
+     Used by scripts/export-rw-images.mjs to make the imagery in public/img/. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e9e6e0}</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+  import { renderStylePreview } from '/stylepreview.js';
+  const q = new URLSearchParams(location.search);
+  renderStylePreview(document.body, q.get('style'), { room: q.get('room') || 'living' });
+</script>
+</body>
+</html>

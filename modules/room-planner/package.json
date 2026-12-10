@@ -1,0 +1,26 @@
+{
+  "name": "room-planner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --env-file=.env server.js",
+    "scrape": "node scraper/scrape.js",
+    "styles:export": "sh scripts/export-style-images.sh",
+    "build:demo": "node scripts/build-demo.mjs",
+    "images": "node scripts/export-rw-images.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "express": "^5.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
